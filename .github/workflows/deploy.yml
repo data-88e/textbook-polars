@@ -3,14 +3,14 @@
 
 name: Jupyter Book (via myst) GitHub Pages Deploy
 on:
-  push:
-    # Runs on pushes targeting the default branch
-    branches: [master]
+  # Started by hand from the Actions tab until the book is ready to publish.
+  # To publish on every push, add: push: branches: [main]
+  workflow_dispatch:
 env:
   # `BASE_URL` determines, relative to the root of the domain, the URL that your site is served from.
   # E.g., if your site lives at `https://mydomain.org/myproject`, set `BASE_URL=/myproject`.
   # If, instead, your site lives at the root of the domain, at `https://mydomain.org`, set `BASE_URL=''`.
-  BASE_URL: '/textbook'
+  BASE_URL: '/textbook-polars'
 
 # Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
 permissions:
@@ -41,10 +41,6 @@ jobs:
         run: npm install -g jupyter-book
       - name: Build HTML Assets
         run: jupyter-book build --html
-      - name: Generate redirects
-        run: |
-          uv run https://raw.githubusercontent.com/jupyter-book/jb1-redirect-generator/main/generate_redirects.py \
-            --base-url https://data88e.org/textbook/
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:

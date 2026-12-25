@@ -1,14 +1,14 @@
 version: 1
 project:
-  title: 'Data 88E: Economic Models Textbook'
+  title: 'Data 88E: Economic Models Textbook (Polars Edition)'
   license: BSD-3-Clause
   authors:
     - name: Data 88E Course Staff
   copyright: '2020'
-  github: data-88e/textbook
+  github: data-88e/textbook-polars
   jupyter:
     binder:
-      repo: data-88e/textbook
+      repo: data-88e/textbook-polars
       provider: github
       url: https://mybinder.org
   settings:
@@ -82,7 +82,7 @@ project:
 site:
   options:
     logo: content/images/econ-models.png
-    logo_text: "Data 88E: Economic Models Textbook"
+    logo_text: "Data 88E: Economic Models Textbook (Polars Edition)"
     favicon: content/images/favicon.ico
     folders: true
     hide_authors: true
