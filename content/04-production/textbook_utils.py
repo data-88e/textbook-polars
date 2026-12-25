@@ -1,5 +1,3 @@
-import pandas as pd
-from datascience import *
 from sympy import *
 import matplotlib.pyplot as plt
 import numpy as np 

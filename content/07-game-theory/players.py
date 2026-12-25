@@ -1,6 +1,6 @@
 import functools
 import numpy as np
-from datascience import *
+import polars as pl
 
 most_common = lambda a: a[np.argmax([np.count_nonzero(np.equal(i, a)) for i in a])]
 
@@ -50,18 +50,16 @@ def determine_winner(p1, p1_mean, p2, p2_mean):
         return p2
 
 def flatten_results(tbl):
-    t = Table()
-    t = t.with_column("player", np.append(tbl.column("p1"), tbl.column("p2")))
-    t = t.with_column("score", np.append(tbl.column("p1_mean"), tbl.column("p2_mean")))
-    df = t.to_df()
-    df["player"] = df["player"].apply(repr)
-    return df
+    return pl.DataFrame({
+        "player": np.append(tbl["p1"], tbl["p2"]),
+        "score": np.append(tbl["p1_mean"], tbl["p2_mean"])
+    })
 
 def create_player_class(player_name, play_method):
     @functools.total_ordering
     class Player:
         def __init__(self, p=0.5):
-            self.history = make_array(True)[:0]
+            self.history = np.array([True])[:0]
             assert len(self.history) == 0
             self.prob = p
             self.name = player_name
@@ -74,7 +72,7 @@ def create_player_class(player_name, play_method):
             return defect
         
         def reset_history(self):
-            self.history = make_array()
+            self.history = np.array([])
         
         def update_history(self):
             assert self.last_move is not None

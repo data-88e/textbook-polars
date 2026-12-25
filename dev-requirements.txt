@@ -1,10 +1,13 @@
-pandas
-datascience
 polars==2.2.0
-ipywidgets==7.7.2
-folium
+numpy
 matplotlib
-# nbinteract==0.2.6
+plotly
+chart-studio
+sympy
 scipy
+scikit-learn
+statsmodels
+csaps
 matplotlib-label-lines
+ipywidgets==7.7.2
 jupyter-book>=2

@@ -1,7 +1,6 @@
-from datascience import *
+import polars as pl
 import matplotlib.pyplot as plt
 import numpy as np
-import pandas as pd
 from matplotlib import patches
 from csaps import csaps
 
@@ -9,14 +8,14 @@ def firm_behaviour(price, individual_firm_costs):
     fig = plt.figure()
     ax = fig.add_axes([0,0,1,1])
     
-    output = individual_firm_costs.column("Output")[1:]
-    mc = individual_firm_costs.column("Marginal Cost")[1:]
+    output = individual_firm_costs["Output"].to_numpy()[1:]
+    mc = individual_firm_costs["Marginal Cost"].to_numpy()[1:]
     sp_mc = csaps(output, mc, smooth=0.85)
     output_s = np.linspace(output.min(), output.max(), 150)
     mc_s = sp_mc(output_s)
 
-    plt.plot(individual_firm_costs.column("Output")[1:], individual_firm_costs.column("Average Variable Cost")[1:],marker='o')
-    plt.plot(individual_firm_costs.column("Output")[1:], individual_firm_costs.column("Average Total Cost")[1:], color='#2D8A3E', marker='^')
+    plt.plot(individual_firm_costs["Output"][1:], individual_firm_costs["Average Variable Cost"][1:],marker='o')
+    plt.plot(individual_firm_costs["Output"][1:], individual_firm_costs["Average Total Cost"][1:], color='#2D8A3E', marker='^')
     plt.plot(output, mc, 's', color = 'tab:red')
     plt.plot(output_s, mc_s, alpha=0.7, lw = 2, label='_nolegend_', color = 'tab:red')
     plt.xlabel('Quantity')
@@ -24,12 +23,12 @@ def firm_behaviour(price, individual_firm_costs):
     plt.title('Production')
     plt.ylim(15, 105)
     plt.axhline(y=price, color='k', linewidth = 2)
-    plt.legend(make_array("Average Variable Cost", "Average Total Cost", "Marginal Cost", "Price"))
+    plt.legend(np.array(["Average Variable Cost", "Average Total Cost", "Marginal Cost", "Price"]))
 
-    min_avc = min(individual_firm_costs.column("Average Variable Cost")[1:])
-    min_atc = min(individual_firm_costs.column("Average Total Cost")[1:])
-    output = max(individual_firm_costs.where("Marginal Cost", are.below_or_equal_to(price)).column("Output"))
-    atc_at_output = individual_firm_costs.where("Output", output).column("Average Total Cost").item(0)
+    min_avc = min(individual_firm_costs["Average Variable Cost"][1:])
+    min_atc = min(individual_firm_costs["Average Total Cost"][1:])
+    output = max(individual_firm_costs.filter(pl.col("Marginal Cost") <= price)["Output"])
+    atc_at_output = individual_firm_costs.filter(pl.col("Output") == output)["Average Total Cost"][0]
     if price < min_avc:
         print("No production")
     elif price >= min_avc and price<min_atc:
@@ -52,24 +51,24 @@ def find_x_pos(widths):
         x_pos.append(half_widths[i] + cumulative_widths[i])
     return x_pos
 
-ESG_table = Table.read_table('ESGPorfolios_forcsv.csv').select(
+ESG_table = pl.read_csv('ESGPorfolios_forcsv.csv').select(
     "Group", "Group_num", "UNIT NAME", "Capacity_MW", "Total_Var_Cost_USDperMWH").sort(
-    "Total_Var_Cost_USDperMWH", descending = False).relabel(4, "Average Variable Cost")
+    "Total_Var_Cost_USDperMWH", descending = False).rename({"Total_Var_Cost_USDperMWH": "Average Variable Cost"})
 
 selection = 'Big Coal'
-Group = ESG_table.where("Group", selection)
+Group = ESG_table.filter(pl.col("Group") == selection)
 
-width_group = Group.column("Capacity_MW")
-height_group = Group.column("Average Variable Cost")
+width_group = Group["Capacity_MW"].to_numpy()
+height_group = Group["Average Variable Cost"]
 new_x_group = find_x_pos(width_group)
 
 def production(price, table):
-    if price < min(table.column(4)):
+    if price < min(table["Average Variable Cost"]):
         print("No production")
     else:
-        production = table.where(4, are.below_or_equal_to(price))
-        total_production = sum(production.column(3))
-        suppliers = production.column(2)
+        production = table.filter(pl.col("Average Variable Cost") <= price)
+        total_production = production["Capacity_MW"].sum()
+        suppliers = production["UNIT NAME"].to_list()
         print("Total Production/Market Supply: ", total_production)
         print("")
         print("Suppliers: ", suppliers)
@@ -83,8 +82,8 @@ def group_plot(price):
     plt.ylabel('Variable Cost')
     plt.axhline(y=price, color='r', linewidth = 2)
     
-width = ESG_table.column("Capacity_MW")
-height = ESG_table.column("Average Variable Cost")
+width = ESG_table["Capacity_MW"].to_numpy()
+height = ESG_table["Average Variable Cost"]
 new_x = find_x_pos(width)
 
 energy_colors_dict = {}
@@ -94,13 +93,13 @@ for i in set(ESG_table['Group']):
     energy_colors_dict[i] = colors[count]
     count += 1
     
-colors_mapped = list(pd.Series(ESG_table['Group']).map(energy_colors_dict))
-ESG_table = ESG_table.with_column('Color', colors_mapped)
+colors_mapped = ESG_table['Group'].replace_strict(energy_colors_dict).to_list()
+ESG_table = ESG_table.with_columns(pl.Series('Color', colors_mapped))
 
 def ESG_plot(price):
     production(price, ESG_table)
     plt.figure(figsize=(9,6))
-    plt.bar(new_x, height, width=width, color=ESG_table['Color'], edgecolor = "black")
+    plt.bar(new_x, height, width=width, color=ESG_table['Color'].to_list(), edgecolor = "black")
     plt.title('All Energy Sources')
     plt.xlabel('Capacity_MW')
     plt.ylabel('Variable Cost')
