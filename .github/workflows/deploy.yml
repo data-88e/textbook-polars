@@ -3,7 +3,7 @@
 
 name: Jupyter Book (via myst) GitHub Pages Deploy
 on:
-  # Started by hand from the Actions tab until the book is ready to publish.
+  # Started by hand from the Actions tab.
   # To publish on every push, add: push: branches: [main]
   workflow_dispatch:
 env:
