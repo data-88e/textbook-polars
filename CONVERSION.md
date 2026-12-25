@@ -37,17 +37,18 @@ players.py is not used by any page and was not run.
 
 - 11-econometrics/single-variable: the bootstrap draws different random samples, so its standard error is 0.00146
   instead of 0.00159 (true value 0.00144) and the text now says so. The confidence interval moves slightly too.
-- Pages with Plotly figures keep their original saved figures.
+- Pages with Plotly figures keep their original saved figures. In 03-public/surplus only the slider labels were corrected.
+- 11-econometrics/single-variable: the second example's slope is now 1.604 instead of 1.559.
 
 ## Errors in the original
 
 | page | problem | state |
 |---|---|---|
 | 01-demand/04-elasticity | The first cell imported a `utils` file that does not exist in the folder and a plot style that matplotlib renamed, so the page could not be run. | fixed |
-| 11-econometrics/single-variable | The second example draws new `x` and `y` but computes the slope from the first example's standard units. | not changed |
-| 03-public/surplus | The label under the consumer surplus slider adds up the producers' surplus (`for person in producers`) for every price except the starting one. | not changed |
-| 00-introduction/index | The text calls the CS lines yellow, but they are drawn in brown, orange and purple. | not changed |
-| 06-inequality/historical-inequality | Plots of the top 10% income share are labeled "Gini Coefficient". | not changed |
-| 07-game-theory/python-classes | One version of `Car.drive` uses `self.miles` in its error message, which does not exist. A later version is correct. | not changed |
-| 07-game-theory/equilibria-oligopolies | A leftover note, "old plot code -- this cell is removed", still shows on the page. | not changed |
+| 11-econometrics/single-variable | The second example draws new `x` and `y` but computes the slope from the first example's standard units. | fixed |
+| 03-public/surplus | The label under the consumer surplus slider adds up the producers' surplus (`for person in producers`) for every price except the starting one. | fixed |
+| 00-introduction/index | The text calls the CS lines yellow, but they are drawn in brown, orange and purple. | fixed |
+| 06-inequality/historical-inequality | Plots of the top 10% income share are labeled "Gini Coefficient". | fixed |
+| 07-game-theory/python-classes | Two versions of `Car.drive` gave a wrong error message: one used `self.miles`, which does not exist, and the other printed the mileage instead of the miles requested. | fixed |
+| 07-game-theory/equilibria-oligopolies | A leftover note, "old plot code -- this cell is removed", still shows on the page. | fixed |
 | deploy.yml | The workflow asked for Node 18, but the current builder says it needs Node 22. | fixed |
